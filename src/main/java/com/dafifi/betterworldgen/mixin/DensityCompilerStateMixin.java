@@ -37,7 +37,7 @@
 
     //#if LOADER == fabric
     //$$ // The compiler callback runs on cache misses in both vanilla and C2ME's replacement getSampler.
-    //$$ @WrapMethod("optimizeAndCompile")
+    //$$ @WrapMethod(method = "optimizeAndCompile")
     //$$ private DensitySampler betterworldgen$compileWithOwnSettings(DensityFunction function, Operation<DensitySampler> original) {
         //$$ WorldgenRuntime.State previous = WorldgenRuntime.threadOverride();
         //$$ WorldgenRuntime.setThreadOverride(this.betterworldgen$state);
