@@ -2,14 +2,21 @@
 //$$ package com.dafifi.betterworldgen.mixin;
 
 //$$ import com.dafifi.betterworldgen.WorldgenRuntime;
+//#if LOADER == fabric
+//$$ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+//$$ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+//$$ import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
+//$$ import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
+//#else
 //$$ import java.util.Map;
 //$$ import java.util.function.Function;
+//$$ import org.spongepowered.asm.mixin.injection.Redirect;
+//#endif
 //$$ import net.minecraft.world.level.levelgen.densityfunction.DensityFunctionCompiler;
 //$$ import org.spongepowered.asm.mixin.Mixin;
 //$$ import org.spongepowered.asm.mixin.Unique;
 //$$ import org.spongepowered.asm.mixin.injection.At;
 //$$ import org.spongepowered.asm.mixin.injection.Inject;
-//$$ import org.spongepowered.asm.mixin.injection.Redirect;
 //$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //$$ /**
@@ -28,6 +35,19 @@
         //$$ this.betterworldgen$state = WorldgenRuntime.active();
     //$$ }
 
+    //#if LOADER == fabric
+    //$$ // The compiler callback runs on cache misses in both vanilla and C2ME's replacement getSampler.
+    //$$ @WrapMethod("optimizeAndCompile")
+    //$$ private DensitySampler betterworldgen$compileWithOwnSettings(DensityFunction function, Operation<DensitySampler> original) {
+        //$$ WorldgenRuntime.State previous = WorldgenRuntime.threadOverride();
+        //$$ WorldgenRuntime.setThreadOverride(this.betterworldgen$state);
+        //$$ try {
+            //$$ return original.call(function);
+        //$$ } finally {
+            //$$ WorldgenRuntime.setThreadOverride(previous);
+        //$$ }
+    //$$ }
+    //#else
     //$$ @Redirect(method = "getSampler", at = @At(value = "INVOKE", target = "Ljava/util/Map;computeIfAbsent(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;"))
     //$$ private Object betterworldgen$compileWithOwnSettings(Map<Object, Object> samplers, Object function, Function<Object, Object> compile) {
         //$$ Object cached = samplers.get(function);
@@ -40,5 +60,6 @@
             //$$ WorldgenRuntime.setThreadOverride(previous);
         //$$ }
     //$$ }
+    //#endif
 //$$ }
 //#endif
